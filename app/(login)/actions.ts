@@ -141,6 +141,13 @@ export const signUp = validatedAction(signUpSchema, async (data) => {
         email
       };
     }
+    // Inscriptions coupées dans Supabase (« Allow new users to sign up »).
+    if (error.code === 'signup_disabled') {
+      return {
+        error: 'Les inscriptions sont fermées pour l’instant.',
+        email
+      };
+    }
     if (error.status === 429) {
       return {
         error: 'Trop de demandes en peu de temps. Patiente une minute.',
