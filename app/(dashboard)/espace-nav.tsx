@@ -2,20 +2,36 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Activity, Home, Shield, User, Users } from 'lucide-react';
+import {
+  Activity,
+  Home,
+  Shield,
+  User,
+  Users,
+  type LucideIcon
+} from 'lucide-react';
 
-const LIENS = [
+type Lien = { href: string; icon: LucideIcon; label: string; court?: string };
+
+const LIENS: Lien[] = [
   { href: '/dashboard', icon: Home, label: 'Accueil' },
   { href: '/dashboard/profile', icon: User, label: 'Profil' },
   { href: '/dashboard/security', icon: Shield, label: 'Sécurité' },
   { href: '/dashboard/activity', icon: Activity, label: 'Activité' }
 ];
 
-const LIEN_ADMIN = { href: '/admin', icon: Users, label: 'Administration' };
+const LIEN_ADMIN: Lien = {
+  href: '/admin',
+  icon: Users,
+  label: 'Administration',
+  court: 'Admin'
+};
 
 /**
- * Le menu de l'espace membre. Au téléphone : une rangée d'onglets qui défile
- * de gauche à droite. Sur grand écran : une colonne à gauche.
+ * Le menu de l'espace membre. Au téléphone : une rangée d'onglets, sans
+ * icônes et avec des libellés courts, pour que les cinq tiennent sur un écran
+ * de 375 pixels. Sur un écran plus étroit, la rangée défile de gauche à
+ * droite. Sur grand écran : une colonne à gauche, avec les icônes.
  */
 export function EspaceNav({ admin }: { admin: boolean }) {
   const pathname = usePathname();
@@ -34,14 +50,21 @@ export function EspaceNav({ admin }: { admin: boolean }) {
               <Link
                 href={lien.href}
                 aria-current={actif ? 'page' : undefined}
-                className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md px-3 text-sm font-medium ${
+                className={`flex min-h-11 items-center gap-2 whitespace-nowrap rounded-md px-2.5 text-sm font-medium lg:px-3 ${
                   actif
                     ? 'bg-gray-100 text-gray-900'
                     : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
                 }`}
               >
-                <lien.icon className="h-4 w-4" aria-hidden="true" />
-                {lien.label}
+                <lien.icon className="hidden h-4 w-4 lg:block" aria-hidden="true" />
+                {lien.court ? (
+                  <>
+                    <span className="lg:hidden">{lien.court}</span>
+                    <span className="hidden lg:inline">{lien.label}</span>
+                  </>
+                ) : (
+                  lien.label
+                )}
               </Link>
             </li>
           );
