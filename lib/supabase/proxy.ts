@@ -12,6 +12,11 @@ function startsWithAny(pathname: string, prefixes: string[]) {
 }
 
 export async function updateSession(request: NextRequest) {
+  // Le chemin demandé, lu par le serveur pour savoir s'il est sur une adresse
+  // de l'API (lib/supabase/server.ts). Une valeur envoyée par le visiteur est
+  // écrasée.
+  request.headers.set('x-chemin', request.nextUrl.pathname);
+
   let response = NextResponse.next({ request });
 
   // Projet pas encore relié à Supabase : personne ne peut être connecté. Les

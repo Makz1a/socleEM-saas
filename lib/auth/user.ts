@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import { createClient } from '@/lib/supabase/server';
+import { createClient, jetonAppli } from '@/lib/supabase/server';
 import { hasSupabaseEnv } from '@/lib/supabase/env';
 import { estUnRole, type Role } from '@/lib/site';
 
@@ -27,7 +27,11 @@ export const getMember = cache(async (): Promise<Member | null> => {
   }
 
   const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
+  // Sur l'API, le jeton d'une appli est vérifié de la même façon que le cookie.
+  // Un jeton illisible fait échouer la lecture : il vaut « pas connecté ».
+  const { data, error } = await supabase.auth
+    .getClaims((await jetonAppli()) ?? undefined)
+    .catch(() => ({ data: null, error: true }));
 
   if (error || !data?.claims?.sub) {
     return null;

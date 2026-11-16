@@ -104,6 +104,31 @@ dans les règles d'accès de la base.
 un code à 6 chiffres dans Supabase, puis passer `codeParEmail` à `true` dans
 `lib/site.ts`. La page de vérification affiche alors le champ du code.
 
+**Une API pour une appli.** Le site garde ses actions du serveur ; une
+appli, elle, appelle des adresses sous `app/api/`. Le socle en fournit le
+départ : `lib/api/socle.ts` et une adresse modèle, `GET /api/socle/compte`.
+Le membre est reconnu par son cookie (le site) ou par l'en-tête
+`Authorization: Bearer <jeton>` (une appli), écouté seulement sous `/api/`.
+Une écriture par cookie venue d'une autre origine est refusée.
+
+Pour ajouter une adresse, créer `app/api/<projet>/<nom>/route.ts` :
+
+```ts
+import { appelant, corps, repondre } from '@/lib/api/socle';
+
+/** POST /api/monsaas/notes { texte } : ajoute une note du membre. */
+export async function POST(req: Request) {
+  const membre = await appelant(req);
+  if (membre instanceof Response) return membre;
+  const { texte } = await corps(req);
+  return repondre(await ajouterNote(texte as string));
+}
+```
+
+L'adresse ne décide rien : elle appelle la même fonction que le site, qui
+contrôle sa saisie, et la base refuse ce qui n'est pas permis. Aucune clé
+secrète n'est nécessaire.
+
 **Changer la base.** Toujours par un nouveau fichier numéroté dans
 `supabase/migrations`, jamais à la main. Relancer ensuite les essais
 d'attaque.
