@@ -112,7 +112,9 @@ dans `lib/server/` (`connexion.ts`, `equipe.ts`) ; les adresses l'appellent.
 Une future appli appelle les mêmes adresses. Le socle fournit
 `lib/api/socle.ts` (`appelant`, `corps`, `repondre`, `formulaire`), la
 connexion sous `/api/socle/` (`connexion`, `inscription`, `verification`,
-`deconnexion`, `mot-de-passe`, `compte`…) et `GET /api/socle/compte`. Le
+`deconnexion`, `mot-de-passe`, `compte`…) et `GET /api/socle/compte`. Une
+appli se connecte par `POST /api/socle/jeton { email, password }`, qui rend
+un jeton (et `PUT` le renouvelle) au lieu de poser un cookie. Le
 membre est reconnu par son cookie (le site) ou par l'en-tête
 `Authorization: Bearer <jeton>` (une appli), écouté seulement sous `/api/`.
 Une écriture par cookie venue d'une autre origine est refusée. Un formulaire

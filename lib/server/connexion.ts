@@ -39,7 +39,7 @@ async function clearPendingEmail() {
   (await cookies()).delete(PENDING_EMAIL_COOKIE);
 }
 
-const emailField = z
+export const emailField = z
   .string()
   .trim()
   .toLowerCase()
@@ -52,12 +52,12 @@ const newPasswordField = z
   .min(8, 'Le mot de passe doit contenir au moins 8 caractères.')
   .max(72, 'Le mot de passe ne peut pas dépasser 72 caractères.');
 
-const SERVICE_UNAVAILABLE =
+export const SERVICE_UNAVAILABLE =
   'Le service de connexion ne répond pas. Réessaie dans un instant.';
 
 // Panne ou réseau : à distinguer d'un mauvais mot de passe, pour ne pas
 // afficher « mot de passe incorrect » quand le problème vient du service.
-function isServiceError(error: { status?: number }) {
+export function isServiceError(error: { status?: number }) {
   const status = error.status ?? 0;
   return status === 0 || status >= 500;
 }
