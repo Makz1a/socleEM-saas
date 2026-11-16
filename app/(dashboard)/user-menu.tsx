@@ -11,7 +11,6 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { signOut } from '@/app/(login)/actions';
 
 type MenuMember = { initiales: string; admin: boolean } | null;
 
@@ -62,7 +61,7 @@ export function UserMenu({ member }: { member: MenuMember }) {
             </Link>
           </DropdownMenuItem>
         )}
-        <form action={signOut} className="w-full">
+        <form action="/api/socle/deconnexion" method="post" className="w-full">
           <button type="submit" className="flex w-full">
             <DropdownMenuItem className="w-full flex-1 cursor-pointer">
               <LogOut className="mr-2 h-4 w-4" />

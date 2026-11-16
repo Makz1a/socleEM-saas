@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ActionState } from '@/lib/auth/middleware';
-import { updateAccount } from '@/app/(login)/actions';
+import { updateAccount } from '@/lib/api/client';
 
 export function AccountForm({ name, email }: { name: string; email: string }) {
   const [state, formAction, isPending] = useActionState<ActionState, FormData>(

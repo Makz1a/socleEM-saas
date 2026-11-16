@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ActionState } from '@/lib/auth/middleware';
-import { resendCode, verifyCode } from '../actions';
+import { resendCode, verifyCode } from '@/lib/api/client';
 import { fieldClassName, primaryButtonClassName } from '../auth-shell';
 
 export function VerifyForm({ avecCode }: { avecCode: boolean }) {

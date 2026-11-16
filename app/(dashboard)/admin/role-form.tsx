@@ -5,7 +5,7 @@ import { Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import type { ActionState } from '@/lib/auth/middleware';
 import { ROLES, site, type Role } from '@/lib/site';
-import { changeRole } from './actions';
+import { changeRole } from '@/lib/api/client';
 
 export function RoleForm({
   compte,

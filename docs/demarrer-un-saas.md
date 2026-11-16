@@ -104,12 +104,20 @@ dans les règles d'accès de la base.
 un code à 6 chiffres dans Supabase, puis passer `codeParEmail` à `true` dans
 `lib/site.ts`. La page de vérification affiche alors le champ du code.
 
-**Une API pour une appli.** Le site garde ses actions du serveur ; une
-appli, elle, appelle des adresses sous `app/api/`. Le socle en fournit le
-départ : `lib/api/socle.ts` et une adresse modèle, `GET /api/socle/compte`.
-Le membre est reconnu par son cookie (le site) ou par l'en-tête
+**Tout passe par l'API, comme chez Scorix.** Le site n'a aucune action du
+serveur : ses composants appellent des adresses sous `app/api/` à travers un
+client (`lib/api/client.ts` pour la connexion et le compte, puis un client par
+projet, par exemple `lib/<projet>/api.ts`, avec SWR pour lire). La logique vit
+dans `lib/server/` (`connexion.ts`, `equipe.ts`) ; les adresses l'appellent.
+Une future appli appelle les mêmes adresses. Le socle fournit
+`lib/api/socle.ts` (`appelant`, `corps`, `repondre`, `formulaire`), la
+connexion sous `/api/socle/` (`connexion`, `inscription`, `verification`,
+`deconnexion`, `mot-de-passe`, `compte`…) et `GET /api/socle/compte`. Le
+membre est reconnu par son cookie (le site) ou par l'en-tête
 `Authorization: Bearer <jeton>` (une appli), écouté seulement sous `/api/`.
-Une écriture par cookie venue d'une autre origine est refusée.
+Une écriture par cookie venue d'une autre origine est refusée. Un formulaire
+de connexion passe par `formulaire()` : seule l'origine est contrôlée, et un
+renvoi du serveur devient `{ redirect }` (ou un renvoi 303 sans JavaScript).
 
 Pour ajouter une adresse, créer `app/api/<projet>/<nom>/route.ts` :
 
@@ -125,7 +133,7 @@ export async function POST(req: Request) {
 }
 ```
 
-L'adresse ne décide rien : elle appelle la même fonction que le site, qui
+L'adresse ne décide rien : elle appelle la fonction de `lib/server/`, qui
 contrôle sa saisie, et la base refuse ce qui n'est pas permis. Aucune clé
 secrète n'est nécessaire.
 

@@ -4,7 +4,6 @@ import { LogOut } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { getMember } from '@/lib/auth/user';
-import { signOutEverywhere } from '@/app/(login)/actions';
 import { PasswordForm } from './password-form';
 import { DeleteAccountForm } from './delete-account-form';
 
@@ -40,7 +39,7 @@ export default async function SecurityPage() {
             Ferme ta session sur tous les appareils, celui-ci compris. Utile si
             tu t’es connecté sur un appareil qui n’est pas le tien.
           </p>
-          <form action={signOutEverywhere}>
+          <form action="/api/socle/deconnexion/partout" method="post">
             <Button type="submit" variant="outline" className="min-h-11">
               <LogOut className="mr-2 h-4 w-4" />
               Se déconnecter partout

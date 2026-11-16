@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import type { ActionState } from '@/lib/auth/middleware';
-import { deleteAccount } from '@/app/(login)/actions';
+import { deleteAccount } from '@/lib/api/client';
 
 /** Le mot à recopier pour confirmer. L'action serveur le revérifie. */
 const MOT = 'SUPPRIMER';
