@@ -23,7 +23,7 @@ const saisie = z.object({ email: emailField, password: z.string().min(1, 'Saisis
 export async function POST(req: Request) {
   if (!hasSupabaseEnv) return refus('Le site n’est pas encore relié à Supabase.', 503);
   const lu = saisie.safeParse(await corps(req));
-  if (!lu.success) return refus(lu.error.errors[0].message);
+  if (!lu.success) return refus(lu.error.issues[0].message);
   const { data, error } = await client().auth.signInWithPassword({ email: lu.data.email, password: lu.data.password });
   if (error || !data.session) {
     if (error?.code === 'email_not_confirmed') return refus('Vérifie d’abord ton adresse e-mail : le code est dans le message reçu à l’inscription.');

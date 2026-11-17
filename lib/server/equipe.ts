@@ -9,7 +9,7 @@ import type { ActionState } from '@/lib/auth/middleware';
 import { estUnRole, site } from '@/lib/site';
 
 const changeRoleSchema = z.object({
-  compte: z.string().uuid('Compte inconnu.'),
+  compte: z.string().guid('Compte inconnu.'),
   role: z.string().refine(estUnRole, 'Rôle inconnu.')
 });
 
@@ -34,7 +34,7 @@ export async function changeRole(
 
   const result = changeRoleSchema.safeParse(Object.fromEntries(formData));
   if (!result.success) {
-    return { error: result.error.errors[0].message };
+    return { error: result.error.issues[0].message };
   }
   const { compte, role } = result.data;
 
