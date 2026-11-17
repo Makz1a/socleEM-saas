@@ -112,7 +112,11 @@ dans `lib/server/` (`connexion.ts`, `equipe.ts`) ; les adresses l'appellent.
 Une future appli appelle les mêmes adresses. Le socle fournit
 `lib/api/socle.ts` (`appelant`, `corps`, `repondre`, `formulaire`), la
 connexion sous `/api/socle/` (`connexion`, `inscription`, `verification`,
-`deconnexion`, `mot-de-passe`, `compte`…) et `GET /api/socle/compte`. Une
+`deconnexion`, `mot-de-passe`, `compte`…) et `GET /api/socle/compte`. Les pages de
+l'espace membre lisent leurs données par l'API (`useLecture` de
+`lib/api/client.ts`, avec SWR) : `/api/socle/espace`, `/api/socle/activite`,
+`/api/socle/equipe/comptes` ; la page du serveur ne garde que ses renvois de
+contrôle. Après chaque geste réussi, tout ce que la page a lu est relu. Une
 appli se connecte par `POST /api/socle/jeton { email, password }`, qui rend
 un jeton (et `PUT` le renouvelle) au lieu de poser un cookie. Le
 membre est reconnu par son cookie (le site) ou par l'en-tête

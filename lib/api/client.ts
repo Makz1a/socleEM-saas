@@ -1,9 +1,25 @@
 /**
- * Le client des adresses du socle (`/api/socle/*`) : la connexion et le compte, côté navigateur. Chaque fonction a la
+ * Le client des adresses du socle (`/api/socle/*`), côté navigateur : les lectures (`useLecture`), puis la
+ * connexion et le compte. Chaque fonction a la
  * forme d'une action de formulaire (`useActionState`) : elle envoie le formulaire tel quel et rend l'état à montrer ;
  * quand le serveur renvoie vers une page, le navigateur y va.
  */
+import useSWR, { mutate } from 'swr';
 import type { ActionState } from '@/lib/auth/middleware';
+
+const lire = async (url: string) => {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  return res.json();
+};
+
+/** Une lecture par l'API ; `undefined` tant qu'elle n'est pas arrivée (comme les écrans de Scorix). */
+export function useLecture<T>(url: string | null): T | undefined {
+  return useSWR<T>(url, lire, { keepPreviousData: true }).data;
+}
+
+/** Après un geste réussi, tout ce que la page a lu par l'API est relu. */
+const relireTout = () => void mutate(() => true);
 
 const ECHEC = 'Le service ne répond pas pour le moment. Réessaie dans un instant.';
 
@@ -18,7 +34,9 @@ function formulaireApi(url: string) {
       return {};
     }
     // Un refus du socle (origine, session) a la forme { ok: false, message }.
-    return 'message' in r && !r.error ? { error: r.message } : r;
+    if ('message' in r && !r.error) return { error: r.message };
+    if (!r.error) relireTout();
+    return r;
   };
 }
 

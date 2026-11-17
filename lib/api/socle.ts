@@ -2,7 +2,7 @@ import 'server-only';
 import { getURLFromRedirectError } from 'next/dist/client/components/redirect';
 import { isRedirectError } from 'next/dist/client/components/redirect-error';
 import type { ActionState } from '@/lib/auth/middleware';
-import { getMember, type Member } from '@/lib/auth/user';
+import { estAdmin, getMember, type Member } from '@/lib/auth/user';
 import { jetonAppli } from '@/lib/supabase/server';
 
 /**
@@ -62,3 +62,10 @@ export async function corps(req: Request): Promise<Record<string, unknown>> {
 
 /** La réponse d'une action du site, rendue à l'appli : 200 si c'est fait, 400 avec la phrase du refus sinon. */
 export const repondre = (r: Reponse) => Response.json(r, { status: r.ok ? 200 : 400 });
+
+/** L'admin qui appelle, ou le refus à rendre tel quel. La page renvoie ailleurs qui n'est pas admin ; l'adresse refuse de même. */
+export async function admin(req: Request): Promise<Member | Response> {
+  const membre = await appelant(req);
+  if (membre instanceof Response) return membre;
+  return estAdmin(membre) ? membre : refus(403, 'Réservé aux admins.');
+}
