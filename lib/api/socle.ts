@@ -38,19 +38,24 @@ type ActionDeFormulaire = (etat: ActionState, donnees: FormData) => Promise<Acti
  * Ouvert sans session (se connecter, s'inscrire) : seule l'origine est contrôlée ; la fonction vérifie le membre
  * quand il le faut. Quand elle renvoie vers une page, la réponse le dit : `{ redirect }` pour un appel du navigateur,
  * un renvoi 303 pour un formulaire envoyé sans JavaScript.
+ *
+ * Le code dit l'issue, pour qu'une appli puisse s'y fier : 400 quand la fonction refuse (`{ error }`), 401 sans
+ * session pour une adresse qui en demande une (`session`, avec `{ redirect: '/sign-in' }` comme avant), 200 sinon.
  */
-export async function formulaire(req: Request, action: ActionDeFormulaire): Promise<Response> {
+export async function formulaire(req: Request, action: ActionDeFormulaire, session = false): Promise<Response> {
   const refuse = await origineRefusee(req);
   if (refuse) return refuse;
+  const html = (req.headers.get('accept') ?? '').includes('text/html');
+  const renvoi = (vers: string, status = 200) =>
+    html ? new Response(null, { status: 303, headers: { Location: vers } }) : Response.json({ redirect: vers }, { status });
+  if (session && !(await getMember())) return renvoi('/sign-in', 401);
   const donnees = await req.formData().catch(() => new FormData());
   try {
-    return Response.json((await action({}, donnees)) ?? {});
+    const etat = (await action({}, donnees)) ?? {};
+    return Response.json(etat, { status: etat.error ? 400 : 200 });
   } catch (e) {
     if (!isRedirectError(e)) throw e;
-    const vers = getURLFromRedirectError(e);
-    return (req.headers.get('accept') ?? '').includes('text/html')
-      ? new Response(null, { status: 303, headers: { Location: vers } })
-      : Response.json({ redirect: vers });
+    return renvoi(getURLFromRedirectError(e));
   }
 }
 

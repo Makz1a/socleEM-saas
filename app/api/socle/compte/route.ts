@@ -10,5 +10,5 @@ export async function GET(req: Request) {
 
 /** POST /api/socle/compte (formulaire) : changer le nom ou l'e-mail de son compte. */
 export async function POST(req: Request) {
-  return formulaire(req, updateAccount);
+  return formulaire(req, updateAccount, true);
 }
